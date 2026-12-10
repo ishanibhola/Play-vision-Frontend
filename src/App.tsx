@@ -49,12 +49,12 @@ export default function App() {
             className="chapter-card ready hub-card"
             onClick={() => open("look-discover")}
           >
-            <span className="chapter-state">ABOUT 5 MIN</span>
+            <span className="chapter-state">ABOUT 4 MIN</span>
             <span className="hub-art">
               <img src={asset("5cee1.svg")} alt="" />
             </span>
             <strong>Look &amp; Discover</strong>
-            <small>Follow where a friend is looking and try an opposite-side game.</small>
+            <small>Follow where a friend is looking, then remember what was in the picture.</small>
             <em>Play →</em>
           </button>
           <button
