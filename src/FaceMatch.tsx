@@ -4,11 +4,25 @@ const asset = (name: string) => `/assets/${name}`
 
 type Screen = "welcome" | "grownups" | "map" | "level-intro" | "playing" | "level-complete" | "results"
 
-type Sentiment = "positive" | "negative" | "neutral"
+// "dysphoric" = low-mood faces (the kind of imagery people with depression tend to
+// dwell on); "threat" = scared/angry faces, which relate more to anxiety.
+type Sentiment = "positive" | "dysphoric" | "threat" | "neutral"
 
 type AnimalType = "bear" | "cat" | "dog" | "rabbit"
 
-type ExpressionType = "happy" | "sad" | "scared" | "angry" | "confused" | "surprised"
+type ExpressionType =
+  | "happy"
+  | "content"
+  | "excited"
+  | "sad"
+  | "crying"
+  | "tired"
+  | "lonely"
+  | "gloomy"
+  | "scared"
+  | "angry"
+  | "confused"
+  | "surprised"
 
 type ColorLevel = 1 | 2 | 3
 
@@ -117,6 +131,70 @@ export function AnimalFace({
             <ellipse cx={LX + 4} cy={EY + 9} rx="2.2" ry="3.5" fill="#a8d8f8" opacity="0.8" />
           </>
         )
+      case "content":
+        return (
+          <>
+            <ellipse cx={LX} cy={EY} rx="5.5" ry="6" fill={c.highlight} />
+            <ellipse cx={RX} cy={EY} rx="5.5" ry="6" fill={c.highlight} />
+            <circle cx={LX} cy={EY + 0.5} r="3.5" fill={c.eye} />
+            <circle cx={RX} cy={EY + 0.5} r="3.5" fill={c.eye} />
+            <circle cx={LX - 1.2} cy={EY - 1} r="1.2" fill={c.highlight} opacity="0.8" />
+            <circle cx={RX - 1.2} cy={EY - 1} r="1.2" fill={c.highlight} opacity="0.8" />
+            <ellipse cx={LX - 4} cy={EY + 9} rx="5" ry="2.5" fill={c.innerEar} opacity="0.45" />
+            <ellipse cx={RX + 4} cy={EY + 9} rx="5" ry="2.5" fill={c.innerEar} opacity="0.45" />
+          </>
+        )
+      case "excited":
+        return (
+          <>
+            <ellipse cx={LX} cy={EY} rx="7.5" ry="8" fill={c.highlight} />
+            <ellipse cx={RX} cy={EY} rx="7.5" ry="8" fill={c.highlight} />
+            <circle cx={LX} cy={EY + 0.5} r="5" fill={c.eye} />
+            <circle cx={RX} cy={EY + 0.5} r="5" fill={c.eye} />
+            <path d={`M ${LX - 1.5} ${EY - 3.5} l 1 2 l 2 0.5 l -2 0.5 l -1 2 l -1 -2 l -2 -0.5 l 2 -0.5 Z`} fill={c.highlight} />
+            <path d={`M ${RX - 1.5} ${EY - 3.5} l 1 2 l 2 0.5 l -2 0.5 l -1 2 l -1 -2 l -2 -0.5 l 2 -0.5 Z`} fill={c.highlight} />
+            <path d={`M ${LX - 7} ${EY - 13} Q ${LX} ${EY - 17} ${LX + 7} ${EY - 13}`} stroke={c.eye} strokeWidth="2.5" fill="none" strokeLinecap="round" />
+            <path d={`M ${RX - 7} ${EY - 13} Q ${RX} ${EY - 17} ${RX + 7} ${EY - 13}`} stroke={c.eye} strokeWidth="2.5" fill="none" strokeLinecap="round" />
+          </>
+        )
+      case "crying":
+        return (
+          <>
+            <path d={`M ${LX - 7} ${EY - 1} Q ${LX} ${EY + 5} ${LX + 7} ${EY - 1}`} stroke={c.eye} strokeWidth="3" fill="none" strokeLinecap="round" />
+            <path d={`M ${RX - 7} ${EY - 1} Q ${RX} ${EY + 5} ${RX + 7} ${EY - 1}`} stroke={c.eye} strokeWidth="3" fill="none" strokeLinecap="round" />
+            <path d={`M ${LX - 6} ${EY - 8} L ${LX + 5} ${EY - 12}`} stroke={c.eye} strokeWidth="2.5" strokeLinecap="round" />
+            <path d={`M ${RX - 5} ${EY - 12} L ${RX + 6} ${EY - 8}`} stroke={c.eye} strokeWidth="2.5" strokeLinecap="round" />
+            <path d={`M ${LX - 3} ${EY + 4} Q ${LX - 5} ${EY + 12} ${LX - 3} ${EY + 19}`} stroke="#8cc8f2" strokeWidth="3.5" fill="none" strokeLinecap="round" opacity="0.9" />
+            <path d={`M ${RX + 3} ${EY + 4} Q ${RX + 5} ${EY + 12} ${RX + 3} ${EY + 19}`} stroke="#8cc8f2" strokeWidth="3.5" fill="none" strokeLinecap="round" opacity="0.9" />
+          </>
+        )
+      case "tired":
+        return (
+          <>
+            <ellipse cx={LX} cy={EY} rx="6" ry="6" fill={c.highlight} />
+            <ellipse cx={RX} cy={EY} rx="6" ry="6" fill={c.highlight} />
+            <circle cx={LX} cy={EY + 2.5} r="3.5" fill={c.eye} />
+            <circle cx={RX} cy={EY + 2.5} r="3.5" fill={c.eye} />
+            <path d={`M ${LX - 7} ${EY + 1} Q ${LX} ${EY - 9} ${LX + 7} ${EY + 1} Z`} fill={c.body} />
+            <path d={`M ${RX - 7} ${EY + 1} Q ${RX} ${EY - 9} ${RX + 7} ${EY + 1} Z`} fill={c.body} />
+            <path d={`M ${LX - 7} ${EY + 1} L ${LX + 7} ${EY + 1}`} stroke={c.eye} strokeWidth="2.4" strokeLinecap="round" />
+            <path d={`M ${RX - 7} ${EY + 1} L ${RX + 7} ${EY + 1}`} stroke={c.eye} strokeWidth="2.4" strokeLinecap="round" />
+            <path d={`M ${LX - 6} ${EY + 9} Q ${LX} ${EY + 12} ${LX + 6} ${EY + 9}`} stroke={c.outline} strokeWidth="1.6" fill="none" strokeLinecap="round" opacity="0.6" />
+            <path d={`M ${RX - 6} ${EY + 9} Q ${RX} ${EY + 12} ${RX + 6} ${EY + 9}`} stroke={c.outline} strokeWidth="1.6" fill="none" strokeLinecap="round" opacity="0.6" />
+          </>
+        )
+      case "lonely":
+      case "gloomy":
+        return (
+          <>
+            <ellipse cx={LX} cy={EY} rx="6" ry="6.5" fill={c.highlight} />
+            <ellipse cx={RX} cy={EY} rx="6" ry="6.5" fill={c.highlight} />
+            <circle cx={LX - 1.5} cy={EY + 3} r="3.5" fill={c.eye} />
+            <circle cx={RX - 1.5} cy={EY + 3} r="3.5" fill={c.eye} />
+            <path d={`M ${LX - 6} ${EY - 8} L ${LX + 5} ${EY - 11}`} stroke={c.eye} strokeWidth="2.4" strokeLinecap="round" />
+            <path d={`M ${RX - 5} ${EY - 11} L ${RX + 6} ${EY - 8}`} stroke={c.eye} strokeWidth="2.4" strokeLinecap="round" />
+          </>
+        )
       case "scared":
         return (
           <>
@@ -176,8 +254,33 @@ export function AnimalFace({
             {animal === "dog" && <ellipse cx="50" cy={MY + 10} rx="7" ry="9" fill="#e8848f" />}
           </>
         )
+      case "content":
+        return <path d={`M 43 ${MY + 1} Q 50 ${MY + 7} 57 ${MY + 1}`} stroke={c.outline} strokeWidth="2.6" fill="none" strokeLinecap="round" />
+      case "excited":
+        return (
+          <>
+            <path d={`M 38 ${MY} Q 50 ${MY + 18} 62 ${MY} Z`} fill={c.outline} stroke={c.outline} strokeWidth="1.5" strokeLinejoin="round" />
+            <ellipse cx="50" cy={MY + 7} rx="5.5" ry="3" fill="#e8848f" />
+          </>
+        )
       case "sad":
         return <path d={`M 39 ${MY + 6} Q 50 ${MY - 4} 61 ${MY + 6}`} stroke={c.outline} strokeWidth="2.8" fill="none" strokeLinecap="round" />
+      case "crying":
+        return (
+          <path
+            d={`M 40 ${MY + 6} Q 45 ${MY - 2} 50 ${MY + 2} Q 55 ${MY - 2} 60 ${MY + 6}`}
+            stroke={c.outline}
+            strokeWidth="2.8"
+            fill="none"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+        )
+      case "tired":
+        return <path d={`M 43 ${MY + 4} Q 50 ${MY + 1} 57 ${MY + 4}`} stroke={c.outline} strokeWidth="2.4" fill="none" strokeLinecap="round" />
+      case "lonely":
+      case "gloomy":
+        return <path d={`M 44 ${MY + 5} Q 50 ${MY} 56 ${MY + 5}`} stroke={c.outline} strokeWidth="2.6" fill="none" strokeLinecap="round" />
       case "scared":
         return (
           <>
@@ -264,11 +367,30 @@ export function AnimalFace({
     }
   })()
 
+  // A small rain cloud hanging over the head — a common image of low mood.
+  const extras =
+    expression === "gloomy" ? (
+      <g>
+        {[43, 50, 57].map((x, i) => (
+          <line key={x} x1={x} y1={17 + (i % 2) * 2} x2={x - 1.5} y2={22 + (i % 2) * 2} stroke="#7fb2e0" strokeWidth="2" strokeLinecap="round" />
+        ))}
+        <g fill="#8d96a3" stroke="#5f6874" strokeWidth="1">
+          <circle cx="41" cy="11" r="6" />
+          <circle cx="50" cy="7" r="7.5" />
+          <circle cx="59" cy="11" r="6" />
+          <rect x="41" y="10" width="18" height="7" rx="3.5" stroke="none" />
+        </g>
+      </g>
+    ) : expression === "tired" ? (
+      <text x="80" y="20" fontSize="11" fontWeight="700" fill={c.outline} opacity="0.7">z</text>
+    ) : null
+
   return (
     <svg viewBox="0 0 100 100" width={size} height={size} className="animal-face" aria-hidden="true">
       {base}
       {eyes}
       {mouth}
+      {extras}
     </svg>
   )
 }
@@ -280,21 +402,30 @@ const face = (animal: AnimalType, expression: ExpressionType, sentiment: Sentime
   sentiment,
 })
 
+const P = "positive" as const
+const D = "dysphoric" as const
+const T = "threat" as const
+const N = "neutral" as const
+
 const levels = [
   {
     number: 1,
     title: "Light meadow",
-    subtitle: "Four friends to match",
+    subtitle: "Six friends to match",
     tagline: "Match the animal with the same feeling.",
     context: "Light colours — baseline",
     timeLimit: 30,
-    choiceCount: 4,
+    choiceCount: 6,
     colorLevel: 1 as ColorLevel,
     faces: [
-      face("bear", "happy", "positive"),
-      face("bear", "sad", "negative"),
-      face("cat", "happy", "positive"),
-      face("cat", "scared", "negative"),
+      face("bear", "happy", P),
+      face("bear", "sad", D),
+      face("cat", "excited", P),
+      face("cat", "crying", D),
+      face("dog", "content", P),
+      face("dog", "lonely", D),
+      face("rabbit", "surprised", N),
+      face("rabbit", "scared", T),
     ],
   },
   {
@@ -304,15 +435,19 @@ const levels = [
     tagline: "More animals join in — find the match.",
     context: "Medium colours — moderate load",
     timeLimit: 45,
-    choiceCount: 6,
+    choiceCount: 8,
     colorLevel: 2 as ColorLevel,
     faces: [
-      face("bear", "happy", "positive"),
-      face("bear", "angry", "negative"),
-      face("cat", "sad", "negative"),
-      face("dog", "confused", "neutral"),
-      face("dog", "surprised", "neutral"),
-      face("rabbit", "scared", "negative"),
+      face("bear", "happy", P),
+      face("bear", "tired", D),
+      face("cat", "content", P),
+      face("cat", "sad", D),
+      face("dog", "excited", P),
+      face("dog", "gloomy", D),
+      face("rabbit", "happy", P),
+      face("rabbit", "crying", D),
+      face("bear", "angry", T),
+      face("dog", "confused", N),
     ],
   },
   {
@@ -322,17 +457,23 @@ const levels = [
     tagline: "It’s getting dark — can you still match?",
     context: "Dark colours — high load",
     timeLimit: 60,
-    choiceCount: 8,
+    choiceCount: 12,
     colorLevel: 3 as ColorLevel,
     faces: [
-      face("bear", "happy", "positive"),
-      face("bear", "sad", "negative"),
-      face("cat", "angry", "negative"),
-      face("cat", "scared", "negative"),
-      face("dog", "happy", "positive"),
-      face("dog", "confused", "neutral"),
-      face("rabbit", "sad", "negative"),
-      face("rabbit", "surprised", "neutral"),
+      face("bear", "happy", P),
+      face("bear", "lonely", D),
+      face("bear", "content", P),
+      face("bear", "gloomy", D),
+      face("cat", "excited", P),
+      face("cat", "tired", D),
+      face("dog", "happy", P),
+      face("dog", "crying", D),
+      face("rabbit", "content", P),
+      face("rabbit", "sad", D),
+      face("cat", "angry", T),
+      face("rabbit", "scared", T),
+      face("dog", "surprised", N),
+      face("cat", "confused", N),
     ],
   },
 ] as const
@@ -357,7 +498,7 @@ function generateRound(level: Level) {
 }
 
 function computeAnalysis(results: RoundResult[]) {
-  const bySentiment = (["positive", "negative", "neutral"] as Sentiment[]).map(
+  const bySentiment = (["positive", "dysphoric", "threat", "neutral"] as Sentiment[]).map(
     (sentiment) => {
       const items = results.filter((result) => result.sentiment === sentiment)
       const correct = items.filter((result) => result.correct).length
@@ -375,7 +516,9 @@ function computeAnalysis(results: RoundResult[]) {
       }
     },
   )
-  const [pos, neg, neu] = bySentiment
+  const [pos, neg, threat, neu] = bySentiment
+  // The flag compares low-mood faces with happy faces only; scared/angry faces
+  // are reported separately because they relate more to anxiety than depression.
   const negativeBias =
     pos.total >= 2 &&
     neg.total >= 2 &&
@@ -384,6 +527,7 @@ function computeAnalysis(results: RoundResult[]) {
   return {
     pos,
     neg,
+    threat,
     neu,
     negativeBias,
     total: results.length,
@@ -545,7 +689,7 @@ export default function FaceMatch({ onExit }: { onExit: () => void }) {
                 <AnimalFace animal="bear" expression="happy" colorLevel={1} size={150} />
               </span>
               <span className="fm-float fm-float-2">
-                <AnimalFace animal="cat" expression="sad" colorLevel={1} size={120} />
+                <AnimalFace animal="cat" expression="gloomy" colorLevel={1} size={120} />
               </span>
               <span className="fm-float fm-float-3">
                 <AnimalFace animal="dog" expression="surprised" colorLevel={1} size={130} />
@@ -578,8 +722,9 @@ export default function FaceMatch({ onExit }: { onExit: () => void }) {
             </div>
             <p>
               Your child sees an animal face and taps the card with the same
-              face. The game compares speed and accuracy on happy, neutral, and
-              negative-feeling faces.
+              face. The game compares speed and accuracy on happy faces with
+              low-mood faces — sad, crying, tired, lonely, and “rain cloud”
+              faces — and reports scared or angry faces separately.
             </p>
           </div>
           <div className="guide-grid">
@@ -619,8 +764,8 @@ export default function FaceMatch({ onExit }: { onExit: () => void }) {
                 interest.
               </p>
               <p>
-                The game looks for a gap between happy and negative-feeling faces
-                in accuracy or reaction time. It is a research-style concept, not
+                The game looks for a gap between happy and low-mood faces in
+                accuracy or reaction time. It is a research-style concept, not
                 a validated screening tool.
               </p>
               <p>
@@ -916,7 +1061,7 @@ function GameRound({
                 animal={choice.animal}
                 expression={choice.expression}
                 colorLevel={level.colorLevel}
-                size={level.choiceCount <= 4 ? 104 : level.choiceCount <= 6 ? 92 : 80}
+                size={level.choiceCount <= 6 ? 92 : level.choiceCount <= 8 ? 84 : 72}
               />
             </button>
           ))}
@@ -980,7 +1125,7 @@ function ResultsScreen({
 }) {
   const [showDetail, setShowDetail] = useState(false)
   const analysis = computeAnalysis(results)
-  const { pos, neg, neu } = analysis
+  const { pos, neg, threat, neu } = analysis
   const seconds = (ms: number) => (ms / 1000).toFixed(2)
   const percent = (value: number) => `${Math.round(value * 100)}%`
 
@@ -1012,7 +1157,7 @@ function ResultsScreen({
           <span>{pos.total ? `${seconds(pos.avgTime)} s average response` : "not shown this time"}</span>
         </article>
         <article>
-          <small>NEGATIVE-FEELING FACES</small>
+          <small>LOW-MOOD FACES</small>
           <strong>{neg.total ? percent(neg.accuracy) : "—"}</strong>
           <span>{neg.total ? `${seconds(neg.avgTime)} s average response` : "not shown this time"}</span>
         </article>
@@ -1040,7 +1185,8 @@ function ResultsScreen({
           <p>
             Matching faces draws on visual attention, emotion recognition, and
             quick decisions. The game compares how your child did on happy faces
-            with sad, scared, and angry faces.
+            with low-mood faces: sad, crying, tired, lonely, and rain-cloud
+            faces.
           </p>
           <p>
             Research on mood and attention suggests some people with low mood
@@ -1088,8 +1234,8 @@ function ResultsScreen({
             </p>
             <p>
               {analysis.negativeBias
-                ? "In this session, negative-feeling faces were matched at least 15 points less accurately, or more than 1.35× slower, than happy faces."
-                : "In this session, accuracy and reaction time on negative-feeling faces were within the game’s thresholds (15 points / 1.35×) of happy faces."}
+                ? "In this session, low-mood faces were matched at least 15 points less accurately, or more than 1.35× slower, than happy faces."
+                : "In this session, accuracy and reaction time on low-mood faces were within the game’s thresholds (15 points / 1.35×) of happy faces."}
             </p>
           </div>
           <div className="fm-tables">
@@ -1107,7 +1253,8 @@ function ResultsScreen({
                 <tbody>
                   {[
                     { d: pos, label: "Happy" },
-                    { d: neg, label: "Negative" },
+                    { d: neg, label: "Low mood" },
+                    { d: threat, label: "Scared / angry" },
                     { d: neu, label: "Neutral" },
                   ].map(({ d, label }) => (
                     <tr key={label}>
@@ -1120,10 +1267,10 @@ function ResultsScreen({
                 </tbody>
               </table>
               <p className="fm-table-note">
-                Time ratio (negative ÷ happy):{" "}
+                Time ratio (low mood ÷ happy):{" "}
                 <strong>{pos.avgTime > 0 && neg.total ? (neg.avgTime / pos.avgTime).toFixed(2) : "—"}</strong>
                 {" · "}
-                Accuracy gap (happy − negative):{" "}
+                Accuracy gap (happy − low mood):{" "}
                 <strong>{pos.total && neg.total ? percent(pos.accuracy - neg.accuracy) : "—"}</strong>
               </p>
             </article>
@@ -1160,7 +1307,7 @@ function ResultsScreen({
             <p>
               <strong>Why colours darken.</strong> Levels move from light to
               dark colours, which are commonly associated with lower mood. This
-              tests whether performance on negative faces holds up differently
+              tests whether performance on low-mood faces holds up differently
               from happy faces as the scene darkens.
             </p>
             <p>

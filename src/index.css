@@ -2503,7 +2503,8 @@ a:focus-visible {
   gap: 16px;
 }
 
-.fm-choice-grid.choices-6 {
+.fm-choice-grid.choices-6,
+.fm-choice-grid.choices-12 {
   grid-template-columns: repeat(6, 1fr);
 }
 
@@ -2724,7 +2725,8 @@ a:focus-visible {
     grid-template-columns: repeat(2, 1fr);
   }
 
-  .fm-choice-grid.choices-8 {
+  .fm-choice-grid.choices-8,
+  .fm-choice-grid.choices-12 {
     grid-template-columns: repeat(4, 1fr);
   }
 
