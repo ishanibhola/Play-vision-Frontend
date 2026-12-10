@@ -576,6 +576,30 @@ const showVideo = (visible: boolean) => {
   })
 }
 
+/**
+ * WebGazer trains on every click and mouse move by default. Keep that on
+ * only while the child is tapping calibration stars; afterwards, stray
+ * mouse movement would teach it the wrong thing.
+ */
+const setLearning = (on: boolean) => {
+  try {
+    const wg = getWebGazer()
+    if (on) wg?.addMouseEventListeners?.()
+    else wg?.removeMouseEventListeners?.()
+  } catch {
+    /* not supported in this version */
+  }
+}
+
+/** Forget earlier calibration so a retry starts fresh. */
+const resetCalibration = () => {
+  try {
+    getWebGazer()?.clearData?.()
+  } catch {
+    /* not supported in this version */
+  }
+}
+
 const stopWebGazer = () => {
   try {
     getWebGazer()?.end()
@@ -600,6 +624,7 @@ async function startWebGazer(store: GazeStore) {
         throw new Error("timeout")
       }),
     ])
+    wg.setVideoViewerSize?.(240, 180)
     showVideo(true)
     return true
   } catch {
@@ -1081,6 +1106,7 @@ type Screen =
   | "welcome"
   | "grownups"
   | "calibrate"
+  | "check"
   | "map"
   | "intro"
   | "round"
@@ -1097,6 +1123,7 @@ export default function LookDiscover({ onExit }: { onExit: () => void }) {
   const [level, setLevel] = useState(0)
   const [stars, setStars] = useState(0)
   const [log, setLog] = useState<LevelLog[]>([])
+  const [accuracy, setAccuracy] = useState<Accuracy | null>(null)
   const gazeStore = useRef<GazeStore>({ on: false, samples: [] }).current
 
   useEffect(() => {
@@ -1114,6 +1141,7 @@ export default function LookDiscover({ onExit }: { onExit: () => void }) {
   const goHome = () => {
     stopWebGazer()
     setGazeOn(false)
+    setAccuracy(null)
     setStars(0)
     setLog([])
     setLevel(0)
@@ -1127,6 +1155,7 @@ export default function LookDiscover({ onExit }: { onExit: () => void }) {
     setLog([])
     setLevel(0)
     setGazeOn(false)
+    setAccuracy(null)
     if (!camera) {
       setScreen("map")
       return
@@ -1318,7 +1347,30 @@ export default function LookDiscover({ onExit }: { onExit: () => void }) {
       {screen === "calibrate" && (
         <Calibration
           onDone={() => {
+            setLearning(false)
             showVideo(false)
+            setScreen("check")
+          }}
+        />
+      )}
+
+      {screen === "check" && (
+        <AccuracyCheck
+          gazeStore={gazeStore}
+          onContinue={(result) => {
+            setAccuracy(result)
+            setScreen("map")
+          }}
+          onRecalibrate={() => {
+            resetCalibration()
+            setLearning(true)
+            showVideo(true)
+            setScreen("calibrate")
+          }}
+          onTapsOnly={() => {
+            stopWebGazer()
+            setGazeOn(false)
+            setAccuracy(null)
             setScreen("map")
           }}
         />
@@ -1404,6 +1456,7 @@ export default function LookDiscover({ onExit }: { onExit: () => void }) {
         <ResultsScreen
           age={age}
           gazeOn={gazeOn}
+          accuracy={accuracy}
           log={log}
           stars={stars}
           onHome={goHome}
@@ -1452,6 +1505,160 @@ function Calibration({ onDone }: { onDone: () => void }) {
             <StarMark size={56} />
           </button>
         ) : null,
+      )}
+    </section>
+  )
+}
+
+type Accuracy = { errorPx: number; rating: "good" | "fair" | "poor" }
+
+const CHECK_MS = 3000
+const CHECK_SKIP_MS = 1000 // ignore the first second while the eyes settle
+const CHECK_MIN_SAMPLES = 8
+
+const median = (values: number[]) => {
+  const sorted = [...values].sort((a, b) => a - b)
+  return sorted[Math.floor(sorted.length / 2)]
+}
+
+/** After calibration: the child looks at one dot and we measure how far off the estimates land. */
+function AccuracyCheck({
+  gazeStore,
+  onContinue,
+  onRecalibrate,
+  onTapsOnly,
+}: {
+  gazeStore: GazeStore
+  onContinue: (result: Accuracy) => void
+  onRecalibrate: () => void
+  onTapsOnly: () => void
+}) {
+  const [phase, setPhase] = useState<"ready" | "measuring" | "done">("ready")
+  const [result, setResult] = useState<
+    (Accuracy & { x: number; y: number }) | null
+  >(null)
+  const dotRef = useRef<HTMLSpanElement>(null)
+
+  useEffect(() => {
+    if (phase !== "measuring") return
+    gazeStore.samples = []
+    gazeStore.on = true
+    const start = performance.now()
+    const timer = window.setTimeout(() => {
+      gazeStore.on = false
+      const b = dotRef.current?.getBoundingClientRect()
+      const cx = b ? b.left + b.width / 2 : window.innerWidth / 2
+      const cy = b ? b.top + b.height / 2 : window.innerHeight / 2
+      const samples = gazeStore.samples.filter((s) => s.t - start >= CHECK_SKIP_MS)
+      if (samples.length < CHECK_MIN_SAMPLES) {
+        setResult(null)
+      } else {
+        const errorPx = Math.round(median(samples.map((s) => Math.hypot(s.x - cx, s.y - cy))))
+        const scale = Math.min(window.innerWidth, window.innerHeight)
+        setResult({
+          errorPx,
+          rating: errorPx <= scale * 0.15 ? "good" : errorPx <= scale * 0.3 ? "fair" : "poor",
+          x: median(samples.map((s) => s.x)),
+          y: median(samples.map((s) => s.y)),
+        })
+      }
+      setPhase("done")
+    }, CHECK_MS)
+    return () => {
+      window.clearTimeout(timer)
+      gazeStore.on = false
+    }
+  }, [phase, gazeStore])
+
+  const heading =
+    phase === "ready"
+      ? "One quick check"
+      : phase === "measuring"
+        ? "Keep looking at the dot!"
+        : !result
+          ? "We couldn’t see the eyes"
+          : result.rating === "good"
+            ? "Eye tracking looks good"
+            : result.rating === "fair"
+              ? "Eye tracking is a little off"
+              : "Eye tracking is quite far off"
+
+  return (
+    <section className="pf-calibrate pf-check">
+      <p className="picture-mind">CAMERA CHECK</p>
+      <h1>{heading}</h1>
+
+      {phase === "ready" && (
+        <>
+          <p className="pf-calibrate-note">
+            Look at the dot in the middle of the screen until it disappears.
+            Try to keep your head still.
+          </p>
+          <button className="flow-button" type="button" onClick={() => setPhase("measuring")}>
+            Show the dot
+          </button>
+        </>
+      )}
+
+      {phase === "measuring" && <span ref={dotRef} className="pf-check-dot" />}
+
+      {phase === "done" && (
+        <>
+          <p className="pf-calibrate-note">
+            {!result
+              ? "The camera didn’t pick up enough readings. Check the lighting and that the child’s face is in view, then calibrate again."
+              : `Grown-up: estimates landed about ${result.errorPx} px from the dot. ${
+                  result.rating === "good"
+                    ? "That’s good for a webcam."
+                    : result.rating === "fair"
+                      ? "Usable, but gaze numbers will be rough."
+                      : "Gaze numbers would be unreliable. Calibrating again is recommended."
+                }`}
+          </p>
+          {result && (
+            <div className="pf-check-preview" aria-hidden="true">
+              <span className="pf-check-target" />
+              <span
+                className="pf-check-estimate"
+                style={{
+                  left: `${Math.min(100, Math.max(0, (result.x / window.innerWidth) * 100))}%`,
+                  top: `${Math.min(100, Math.max(0, (result.y / window.innerHeight) * 100))}%`,
+                }}
+              />
+            </div>
+          )}
+          {result && (
+            <p className="pf-calibrate-note">
+              <small>Red dot: where the dot was · Green ring: where the camera thought they looked</small>
+            </p>
+          )}
+          <div className="pf-check-actions">
+            {result && result.rating !== "poor" ? (
+              <>
+                <button className="flow-button" type="button" onClick={() => onContinue(result)}>
+                  Continue →
+                </button>
+                <button className="quiet-link" type="button" onClick={onRecalibrate}>
+                  Calibrate again
+                </button>
+              </>
+            ) : (
+              <>
+                <button className="flow-button" type="button" onClick={onRecalibrate}>
+                  Calibrate again
+                </button>
+                {result && (
+                  <button className="quiet-link" type="button" onClick={() => onContinue(result)}>
+                    Continue anyway
+                  </button>
+                )}
+              </>
+            )}
+            <button className="quiet-link" type="button" onClick={onTapsOnly}>
+              Play without camera
+            </button>
+          </div>
+        </>
       )}
     </section>
   )
@@ -1559,6 +1766,7 @@ const pc = (x: number) => `${Math.round(x * 100)}%`
 function ResultsScreen({
   age,
   gazeOn,
+  accuracy,
   log,
   stars,
   onHome,
@@ -1566,6 +1774,7 @@ function ResultsScreen({
 }: {
   age: string
   gazeOn: boolean
+  accuracy: Accuracy | null
   log: LevelLog[]
   stars: number
   onHome: () => void
@@ -1603,6 +1812,12 @@ function ResultsScreen({
   if (!gazeOn || !T.tot) {
     notes.push("Eye tracking was not active, so only answers and response times were recorded.")
   } else {
+    if (accuracy)
+      notes.push(
+        accuracy.rating === "good"
+          ? `Calibration check: estimates landed about ${accuracy.errorPx} px from the test dot, which is good for a webcam.`
+          : `Calibration check: estimates landed about ${accuracy.errorPx} px from the test dot (${accuracy.rating}). Gaze zones may be mislabeled, so lean on the answers more than the gaze numbers.`,
+      )
     const fs = T.fc / T.tot
     if (fs < 0.08)
       notes.push(
